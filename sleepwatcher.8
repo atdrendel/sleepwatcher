@@ -1,0 +1,204 @@
+.Dd May 28, 2026
+.Dt SLEEPWATCHER 8
+.Os
+.Sh NAME
+.Nm sleepwatcher
+.Nd daemon to monitor sleep, wake, and idle events on a Mac
+.Sh SYNOPSIS
+.Nm
+.Op Fl n
+.Op Fl v
+.Op Fl V
+.Op Fl d
+.Op Fl g
+.Op Fl f Ar configfile
+.Op Fl p Ar pidfile
+.Oo Fl a Ns Oo Ar allowsleepcommand Oc
+.Oc
+.Op Fl c Ar cantsleepcommand
+.Op Fl s Ar sleepcommand
+.Op Fl w Ar wakeupcommand
+.Op Fl D Ar displaydimcommand
+.Op Fl E Ar displayundimcommand
+.Op Fl S Ar displaysleepcommand
+.Op Fl W Ar displaywakeupcommand
+.Oo Fl t Ar timeout Fl i Ar idlecommand
+.Op Fl R Ar idleresumecommand
+.Oc
+.Op Fl b Ar breakduration Fl r Ar resumecommand
+.Op Fl P Ar plugcommand
+.Op Fl U Ar unplugcommand
+.Sh DESCRIPTION
+.Nm
+monitors sleep, wake, display, idle, resume, and power-source events on a Mac.
+It can run a Unix command when the Mac or display sleeps or wakes, after a
+period without user interaction, when the user resumes activity after a break,
+or when the power supply of a Mac notebook is attached or detached.
+.Pp
+It can also put the Mac to sleep immediately or print the time since the last
+user activity.
+.Pp
+The options are as follows:
+.Bl -tag -width Ds
+.It Fl n , Fl Fl now
+Sleep now and exit, ignoring other options.
+.It Fl v , Fl Fl version
+Display version and copyright information and exit.
+.It Fl V , Fl Fl verbose
+Log each action
+.Nm
+performs, either to standard output or, when running as a daemon, to the syslog.
+.It Fl d , Fl Fl daemon
+Run as a background daemon.
+Do not use this option when starting
+.Nm
+via
+.Xr launchd 8 .
+.It Fl g , Fl Fl getidletime
+Print the time, in 0.1 second units, of no keyboard or mouse activity to
+standard output and exit, ignoring other options.
+.It Fl f Ar configfile , Fl Fl config Ar configfile
+Read additional configuration options from
+.Ar configfile .
+The file contains options in the form
+.Dq option Op = value ,
+where
+.Dq option
+is one of the long command-line options without the leading
+.Dq -- .
+.Nm
+rereads its configuration file when it receives
+.Dv SIGHUP .
+.It Fl p Ar pidfile , Fl Fl pidfile Ar pidfile
+Write the process ID of
+.Nm
+to
+.Ar pidfile .
+.It Fl a Ns Oo Ar allowsleepcommand Oc , Fl Fl allowsleep Ns Oo = Ns Ar allowsleepcommand Oc
+Allow the Mac to idle sleep only when
+.Ar allowsleepcommand
+returns a zero exit code.
+Without
+.Ar allowsleepcommand ,
+this option prevents idle sleep entirely.
+When
+.Fl a
+is not used,
+.Nm
+allows idle sleep unconditionally.
+For the short option form, do not put a space after
+.Fl a .
+.It Fl c Ar cantsleepcommand , Fl Fl cantsleep Ar cantsleepcommand
+Execute
+.Ar cantsleepcommand
+when the Mac retracts an attempt to sleep that was previously allowed by
+.Fl a
+but vetoed by another process.
+The kernel only notifies
+.Nm
+about the retracted sleep when it previously asked whether sleeping is allowed.
+There may be canceled idle sleep attempts without the
+.Fl a
+or
+.Fl c
+commands being executed.
+.It Fl s Ar sleepcommand , Fl Fl sleep Ar sleepcommand
+Execute
+.Ar sleepcommand
+when the Mac is put to sleep.
+.Ar sleepcommand
+must not take longer than 15 seconds because, after this timeout, the system
+forces sleep.
+.It Fl w Ar wakeupcommand , Fl Fl wakeup Ar wakeupcommand
+Execute
+.Ar wakeupcommand
+when the Mac wakes from sleep.
+.It Fl D Ar displaydimcommand , Fl Fl displaydim Ar displaydimcommand
+Execute
+.Ar displaydimcommand
+when the Mac display is dimmed.
+This command is also executed when the Mac goes to sleep.
+.It Fl E Ar displayundimcommand , Fl Fl displayundim Ar displayundimcommand
+Execute
+.Ar displayundimcommand
+when the Mac display is undimmed without having gone to sleep.
+This command is not executed when the Mac or display wakes from sleep.
+.It Fl S Ar displaysleepcommand , Fl Fl displaysleep Ar displaysleepcommand
+Execute
+.Ar displaysleepcommand
+when the Mac display is put to sleep.
+.It Fl W Ar displaywakeupcommand , Fl Fl displaywakeup Ar displaywakeupcommand
+Execute
+.Ar displaywakeupcommand
+when the Mac display wakes from sleep.
+This command is also executed when the Mac wakes from sleep.
+.It Fl t Ar timeout , Fl Fl timeout Ar timeout
+Set the
+.Ar timeout ,
+in 0.1 second units, for
+.Fl i .
+The
+.Ar idlecommand
+runs after this period without user interaction.
+.It Fl i Ar idlecommand , Fl Fl idle Ar idlecommand
+Execute
+.Ar idlecommand
+after the time without user interaction set with
+.Fl t .
+.It Fl R Ar idleresumecommand , Fl Fl idleresume Ar idleresumecommand
+Execute
+.Ar idleresumecommand
+when the user resumes input after the
+.Fl i
+command has run due to idle time.
+.It Fl b Ar breakduration , Fl Fl break Ar breakduration
+Set the
+.Ar breakduration ,
+in 0.1 second units, for
+.Fl r .
+The
+.Ar resumecommand
+runs when the user resumes input after a break of at least this duration.
+.It Fl r Ar resumecommand , Fl Fl resume Ar resumecommand
+Execute
+.Ar resumecommand
+when the user resumes keyboard or mouse activity after a break with the duration
+given with
+.Fl b .
+.It Fl P Ar plugcommand , Fl Fl plug Ar plugcommand
+Execute
+.Ar plugcommand
+when a Mac notebook is connected to the power supply.
+.It Fl U Ar unplugcommand , Fl Fl unplug Ar unplugcommand
+Execute
+.Ar unplugcommand
+when a Mac notebook is disconnected from the power supply.
+.El
+.Sh SEE ALSO
+.Xr pmset 1 ,
+.Xr launchd 8
+.Sh BUGS
+The
+.Fl t
+.Fl i
+and
+.Fl b
+.Fl r
+options only work when the macOS GUI is running, so they cannot be used when
+.Nm
+is started as a system-wide
+.Xr launchd 8
+daemon during system startup.
+.Pp
+Any user with execute permission for
+.Nm
+can put the Mac to sleep with
+.Fl n ,
+making the system unavailable for other users.
+.Sh ACKNOWLEDGEMENTS
+Thanks to Daniel Griscom for the idea and code for the deny sleep feature.
+Thanks to Darren Creutz for the idea and code for the display sleep support.
+Thanks to Michael Lee for the ideas for idleness handling within
+.Nm .
+Thanks to Brian Jenkins for the idea and code for the power supply feature.
+Thanks to Louis Pan for the idea and code for the can't sleep callback.

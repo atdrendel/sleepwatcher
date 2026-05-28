@@ -1,0 +1,15 @@
+# macOS metadata
+.DS_Store
+
+# Build outputs
+/sleepwatcher
+/sources/sleepwatcher
+*.o
+*.dSYM/
+
+# Static analyzer output
+/sources/sleepwatcher.plist
+
+# Release artifacts
+/dist/
+*.dmg
